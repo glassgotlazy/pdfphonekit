@@ -19,16 +19,16 @@
 <meta name="apple-mobile-web-app-title" content="PDF Toolkit" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black" />
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-<!-- Libraries (all processing is client-side; these just load the engines) -->
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<!-- Fonts and PDF engines are served from this site (no third-party CDNs), so they share one
+     connection and are cached for a year (see vercel.json). -->
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="vendor/pdf-lib-1.17.1/pdf-lib.min.js" as="script" />
+<link rel="preload" href="vendor/pdfjs-3.11.174/pdf.min.js" as="script" />
+<link rel="preload" href="vendor/jszip-3.10.1/jszip.min.js" as="script" />
 
 <style>
+  @font-face{font-family:"Geist";src:url(fonts/geist-latin.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+  @font-face{font-family:"Geist Mono";src:url(fonts/geist-mono-latin.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
   /* "Night desk": warm dark surfaces, one amber accent for the next thing to tap */
   :root{
     --bg:#121110; --s1:#1b1a17; --s2:#24221e; --s3:#2c2a25;
@@ -449,14 +449,18 @@
     <p class="credits">Built on pdf-lib, PDF.js, qpdf and JSZip · MIT licensed</p>
   </dialog>
 
+<!-- Libraries (all processing is client-side; these just load the engines).
+     Loaded at the end of the page so the layout paints first. -->
+<script src="vendor/pdf-lib-1.17.1/pdf-lib.min.js"></script>
+<script src="vendor/jszip-3.10.1/jszip.min.js"></script>
+<script src="vendor/pdfjs-3.11.174/pdf.min.js"></script>
 <script>
 /* ============================ engine setup ============================ */
 const { PDFDocument, StandardFonts, degrees, rgb } = PDFLib;
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("vendor/pdfjs-3.11.174/pdf.worker.min.js", document.baseURI).href;
 
-const QPDF_MJS  = "https://cdn.jsdelivr.net/npm/@jspawn/qpdf-wasm@0.0.2/qpdf.mjs";
-const QPDF_WASM = "https://cdn.jsdelivr.net/npm/@jspawn/qpdf-wasm@0.0.2/qpdf.wasm";
+const QPDF_MJS  = new URL("vendor/qpdf-wasm-0.0.2/qpdf.mjs", document.baseURI).href;
+const QPDF_WASM = new URL("vendor/qpdf-wasm-0.0.2/qpdf.wasm", document.baseURI).href;
 let qpdfFactory = null;
 async function runQpdf(args, files){
   if(!qpdfFactory){
